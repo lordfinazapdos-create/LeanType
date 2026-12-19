@@ -34,8 +34,11 @@ fastlane/Appfile
 # Keys & Secrets
 *.jks
 *.keystore
+*.p12
+*.pfx
 keystore.properties
 signing.properties
+keystore.pass
 
 # Build logs
 *.log
