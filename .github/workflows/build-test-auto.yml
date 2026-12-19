@@ -58,7 +58,7 @@ jobs:
           echo "Building: $TASKS"
           ./gradlew $TASKS
 
-      # not the whole suite: the tests of typing, correction, backup and imports
+      # not the whole suite: the tests of typing, correction, backup, imports, iOS theme, and contextual AI
       - name: Run unit tests
         run: >
           ./gradlew testStandardRunTestsUnitTest
@@ -68,6 +68,9 @@ jobs:
           --tests helium314.keyboard.latin.ImportSafetyTest
           --tests helium314.keyboard.settings.BackupContentsTest
           --tests helium314.keyboard.settings.BackupPreferencesTest
+          --tests helium314.keyboard.keyboard.KeyboardThemeTest
+          --tests helium314.keyboard.settings.SettingsContainerTest
+          --tests helium314.keyboard.latin.ai.ContextualAiAndIosThemeTest
 
       - name: Archive reports for failed job
         uses: actions/upload-artifact@v4
