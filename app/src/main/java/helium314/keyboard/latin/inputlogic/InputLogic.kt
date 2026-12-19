@@ -70,7 +70,6 @@ import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ProofreadHelper
 import helium314.keyboard.latin.utils.ProofreadService
 import helium314.keyboard.latin.utils.RecapitalizeMode
-import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.RecapitalizeStatus
 import helium314.keyboard.latin.utils.RevertedCorrectionHistory
 import helium314.keyboard.latin.utils.ScriptUtils
