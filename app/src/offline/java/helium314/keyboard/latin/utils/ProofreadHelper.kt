@@ -461,6 +461,20 @@ object ProofreadHelper {
             onError = { callback.onError(it) }
         )
     }
+    fun suggestRepliesAsync(
+        context: Context,
+        request: helium314.keyboard.latin.ai.SuggestionRequest,
+        loadingKey: ToolbarKey = ToolbarKey.SUGGEST_REPLY,
+        onSuccess: (helium314.keyboard.latin.ai.SuggestionResponse) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        mainHandler.post {
+            val msg = context.getString(R.string.contextual_offline_unavailable)
+            onError(msg)
+            KeyboardSwitcher.getInstance().showToast(msg, true)
+        }
+    }
+
     fun customAsync(
         context: Context,
         text: String,

@@ -333,6 +333,18 @@ class ProofreadService(private val context: Context) {
     fun getVoiceHuggingFaceModel(): String = ""
     fun setVoiceHuggingFaceModel(modelName: String) { /* No-op */ }
 
+    fun getRewriteTone(): helium314.keyboard.latin.ai.RewriteTone = helium314.keyboard.latin.ai.RewriteTone.NATURAL
+    fun setRewriteTone(tone: helium314.keyboard.latin.ai.RewriteTone) { /* No-op */ }
+
+    fun getEchoOpenBotUrl(): String = ""
+    fun setEchoOpenBotUrl(url: String) { /* No-op */ }
+
+    fun getEchoOpenBotToken(): String? = null
+    fun setEchoOpenBotToken(token: String?) { /* No-op */ }
+
+    fun getEchoChatLink(): String = ""
+    fun setEchoChatLink(url: String) { /* No-op */ }
+
     suspend fun transcribeAudio(audioBytes: ByteArray, language: String? = null): Result<String> =
         Result.failure(Exception("Online voice transcription is not supported in offline flavor"))
 

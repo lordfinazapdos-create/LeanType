@@ -192,6 +192,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                     ToolbarKey.PROOFREAD -> R.drawable.ic_proofread
                     ToolbarKey.TRANSLATE -> R.drawable.ic_translate
+                    ToolbarKey.SUGGEST_REPLY -> R.drawable.ic_suggest_reply
+                    ToolbarKey.ECHO -> R.drawable.ic_echo
                     ToolbarKey.OCR -> R.drawable.ic_ocr
                     ToolbarKey.GIF -> R.drawable.ic_gif
                     ToolbarKey.FONT_STYLE -> R.drawable.ic_font_style
@@ -277,6 +279,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                     ToolbarKey.PROOFREAD -> R.drawable.ic_proofread
                     ToolbarKey.TRANSLATE -> R.drawable.ic_translate
+                    ToolbarKey.SUGGEST_REPLY -> R.drawable.ic_suggest_reply
+                    ToolbarKey.ECHO -> R.drawable.ic_echo
                     ToolbarKey.OCR -> R.drawable.ic_ocr
                     ToolbarKey.GIF -> R.drawable.ic_gif
                     ToolbarKey.FONT_STYLE -> R.drawable.ic_font_style
@@ -362,6 +366,8 @@ class KeyboardIconsSet private constructor() {
                     ToolbarKey.SPLIT -> R.drawable.ic_ime_switcher
                     ToolbarKey.PROOFREAD -> R.drawable.ic_proofread_rounded
                     ToolbarKey.TRANSLATE -> R.drawable.ic_translate_rounded
+                    ToolbarKey.SUGGEST_REPLY -> R.drawable.ic_suggest_reply
+                    ToolbarKey.ECHO -> R.drawable.ic_echo
                     ToolbarKey.OCR -> R.drawable.ic_ocr
                     ToolbarKey.GIF -> R.drawable.ic_gif_rounded
                     ToolbarKey.FONT_STYLE -> R.drawable.ic_font_style_rounded

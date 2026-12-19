@@ -173,6 +173,14 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         findViewById(R.id.translate_language_close_button)
     }
 
+    // Contextual AI / Echo 3-chip bar
+    private var isContextualChipsVisible = false
+    private val contextualChipsContainer: View = findViewById(R.id.contextual_chips_container)
+    private val contextualChipsList: LinearLayout = findViewById(R.id.contextual_chips_list)
+    private val contextualChipsCloseButton: ImageButton by lazy {
+        findViewById(R.id.contextual_chips_close_button)
+    }
+
     // Loading animation for proofreading/translation
     private var loadingAnimator: ValueAnimator? = null
     private val loadingBorderDrawable = GradientDrawable().apply {
@@ -312,6 +320,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
             )
             suggestionsStrip.layoutParams = suggestionsParams
             translateLanguageContainer.layoutParams = suggestionsParams
+            contextualChipsContainer.layoutParams = suggestionsParams
         }
 
         if (Settings.getValues().mSplitToolbar) {
@@ -1316,6 +1325,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
 
     private fun clear() {
         if (isTranslateLanguageSelectorVisible) hideTranslateLanguageSelector()
+        if (isContextualChipsVisible) hideContextualChips()
         suggestionsStrip.removeAllViews()
         if (DEBUG_SUGGESTIONS) removeAllDebugInfoViews()
         if (!toolbarContainer.isVisible)
@@ -1363,6 +1373,7 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
     }
 
     fun showTranslateLanguageSelector() {
+        if (isContextualChipsVisible) hideContextualChips()
         // Hide other views
         suggestionsStrip.isVisible = false
         if (!Settings.getValues().mSplitToolbar) {
@@ -1483,6 +1494,104 @@ class SuggestionStripView(context: Context, attrs: AttributeSet?, defStyle: Int)
         }
 
         isTranslateLanguageSelectorVisible = false
+    }
+
+    fun showContextualChips(suggestions: List<String>, onChipSelected: (String) -> Unit) {
+        if (suggestions.isEmpty()) return
+        if (isTranslateLanguageSelectorVisible) hideTranslateLanguageSelector()
+
+        suggestionsStrip.isVisible = false
+        if (!Settings.getValues().mSplitToolbar) {
+            toolbarContainer.isVisible = false
+            pinnedKeys.isVisible = false
+            toolbarExpandKey.isVisible = false
+        }
+
+        contextualChipsList.removeAllViews()
+        val colors = Settings.getValues().mColors
+        val chipBgColor = colors.get(ColorType.KEY_BACKGROUND)
+        val chipStrokeColor = colors.get(ColorType.FUNCTIONAL_KEY_BACKGROUND)
+        val chipTextColor = colors.get(ColorType.KEY_TEXT)
+        val radiusPx = 8.dpToPx(resources).toFloat()
+        val strokePx = 1.dpToPx(resources).coerceAtLeast(1)
+        val horizPad = 12.dpToPx(resources)
+        val vertPad = 4.dpToPx(resources)
+        val chipMargin = 5.dpToPx(resources)
+        val chipVertMargin = 3.dpToPx(resources)
+        val maxChipWidth = 220.dpToPx(resources)
+
+        for (item in suggestions.take(helium314.keyboard.latin.ai.SuggestionResponse.MAX_SUGGESTIONS)) {
+            val chip = TextView(context).apply {
+                text = item
+                contentDescription = item
+                gravity = Gravity.CENTER_VERTICAL
+                setTextColor(chipTextColor)
+                setTextSize(TypedValue.COMPLEX_UNIT_SP, 13f)
+                setSingleLine(true)
+                ellipsize = TextUtils.TruncateAt.END
+                maxWidth = maxChipWidth
+                setPadding(horizPad, vertPad, horizPad, vertPad)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = radiusPx
+                    setColor(chipBgColor)
+                    setStroke(strokePx, chipStrokeColor)
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT,
+                    LinearLayout.LayoutParams.MATCH_PARENT
+                ).apply {
+                    gravity = Gravity.CENTER_VERTICAL
+                    topMargin = chipVertMargin
+                    bottomMargin = chipVertMargin
+                    marginEnd = chipMargin
+                }
+                setOnClickListener {
+                    AudioAndHapticFeedbackManager.getInstance()
+                        .performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this@SuggestionStripView, HapticEvent.KEY_PRESS)
+                    hideContextualChips()
+                    onChipSelected(item)
+                }
+            }
+            contextualChipsList.addView(chip)
+        }
+
+        contextualChipsCloseButton.setBackgroundResource(R.drawable.toolbar_key_background)
+        val closePadding = 9.dpToPx(resources)
+        contextualChipsCloseButton.setPadding(closePadding, closePadding, closePadding, closePadding)
+        contextualChipsCloseButton.setImageDrawable(
+            KeyboardIconsSet.instance.getNewDrawable(ToolbarKey.CLOSE_HISTORY.name, context)
+        )
+        colors.setColor(contextualChipsCloseButton, ColorType.TOOL_BAR_EXPAND_KEY)
+        colors.setColor(contextualChipsCloseButton.background, ColorType.TOOL_BAR_EXPAND_KEY_BACKGROUND)
+        contextualChipsCloseButton.setOnClickListener {
+            AudioAndHapticFeedbackManager.getInstance()
+                .performHapticAndAudioFeedback(KeyCode.NOT_SPECIFIED, this@SuggestionStripView, HapticEvent.KEY_PRESS)
+            hideContextualChips()
+        }
+
+        contextualChipsContainer.isVisible = true
+        isContextualChipsVisible = true
+    }
+
+    fun hideContextualChips() {
+        if (!isContextualChipsVisible) return
+        contextualChipsContainer.isVisible = false
+        contextualChipsList.removeAllViews()
+
+        val settingsValues = Settings.getValues()
+        if (!settingsValues.mSplitToolbar) {
+            toolbarExpandKey.isVisible = settingsValues.mToolbarMode == ToolbarMode.EXPANDABLE
+            setToolbarVisibility(isToolbarManuallyOpen, saveState = false)
+        } else {
+            val isEmojiView = isShowingEmojiSuggestions || helium314.keyboard.keyboard.KeyboardSwitcher.getInstance().isShowingEmojiPalettes
+            toolbarRow?.isVisible = !isEmojiView
+            toolbarContainer.isVisible = !isDeviceLocked(context) && !isEmojiView
+            toolbar.visibility = if (isEmojiView) GONE else VISIBLE
+            updateSplitToolbarState()
+        }
+
+        isContextualChipsVisible = false
     }
 
     private fun updateKeys() {

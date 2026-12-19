@@ -6,7 +6,9 @@
 
 package helium314.keyboard.latin.inputlogic
 
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.SystemClock
 import android.text.InputType
 import android.text.SpannableString
@@ -23,6 +25,10 @@ import helium314.keyboard.compat.isDeviceLocked
 import helium314.keyboard.event.Event
 import helium314.keyboard.event.InputTransaction
 import helium314.keyboard.latin.ai.AiResultChecks
+import helium314.keyboard.latin.ai.ContextSnapshotBridge
+import helium314.keyboard.latin.ai.PrivacyContext
+import helium314.keyboard.latin.ai.PrivacyFilter
+import helium314.keyboard.latin.ai.SuggestionRequest
 import helium314.keyboard.latin.cjk.CjkInputManager
 import helium314.keyboard.keyboard.Keyboard
 import helium314.keyboard.keyboard.KeyboardActionListenerImpl
@@ -62,7 +68,9 @@ import helium314.keyboard.latin.utils.InputTypeUtils
 import helium314.keyboard.latin.utils.IntentUtils
 import helium314.keyboard.latin.utils.Log
 import helium314.keyboard.latin.utils.ProofreadHelper
+import helium314.keyboard.latin.utils.ProofreadService
 import helium314.keyboard.latin.utils.RecapitalizeMode
+import helium314.keyboard.latin.utils.ToolbarKey
 import helium314.keyboard.latin.utils.RecapitalizeStatus
 import helium314.keyboard.latin.utils.RevertedCorrectionHistory
 import helium314.keyboard.latin.utils.ScriptUtils
@@ -768,6 +776,108 @@ class InputLogic(
         )
     }
 
+    private fun handleContextualSuggest(echoMode: Boolean) {
+        if (ProofreadHelper.isOperationInProgress) {
+            ProofreadHelper.cancelCurrentOperation()
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.ai_cancelled), true)
+            return
+        }
+
+        val editorInfo = getCurrentInputEditorInfo()
+        val targetPackage = editorInfo?.packageName ?: ""
+        val targetFieldId = editorInfo?.fieldId
+        val isPasswordEditor = editorInfo != null && InputTypeUtils.isPasswordInputType(editorInfo.inputType)
+        val isIncognito = Settings.getValues().mIncognitoModeEnabled
+
+        val rawSnapshot = ContextSnapshotBridge.provider?.capture()
+        val privacyContext = if (rawSnapshot != null) {
+            rawSnapshot.copy(
+                packageName = rawSnapshot.packageName?.takeIf { it.isNotBlank() } ?: targetPackage,
+                hasPasswordField = rawSnapshot.hasPasswordField || isPasswordEditor,
+                isIncognito = isIncognito
+            )
+        } else {
+            PrivacyContext(
+                packageName = targetPackage,
+                hasPasswordField = isPasswordEditor,
+                nodes = emptyList(),
+                isIncognito = isIncognito
+            )
+        }
+
+        val filtered = PrivacyFilter.filter(privacyContext)
+        if (!filtered.allowed) {
+            // Strict privacy invariant: never invoke LLM or leak data on password/bank/vault/incognito screens
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.contextual_privacy_blocked), true)
+            return
+        }
+
+        val draftText = readAiInput(mConnection.hasSelection()).trim()
+        if (filtered.messages.isEmpty() && draftText.isBlank()) {
+            val hintRes = if (!ContextSnapshotBridge.isConnected()) {
+                R.string.contextual_enable_accessibility_hint
+            } else {
+                R.string.contextual_no_context
+            }
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(hintRes), false)
+            return
+        }
+
+        val tone = ProofreadService(mLatinIME).getRewriteTone()
+        val request = SuggestionRequest(
+            appPackage = targetPackage,
+            visibleMessages = filtered.messages,
+            draftText = draftText,
+            tone = tone,
+            echoMode = echoMode
+        )
+
+        ProofreadHelper.suggestRepliesAsync(
+            context = mLatinIME,
+            request = request,
+            loadingKey = if (echoMode) ToolbarKey.ECHO else ToolbarKey.SUGGEST_REPLY,
+            onSuccess = { response ->
+                if (!mLatinIME.isInputViewShown || !mConnection.isConnected()) return@suggestRepliesAsync
+                val currentEditor = getCurrentInputEditorInfo()
+                if (currentEditor?.packageName != editorInfo?.packageName || currentEditor?.fieldId != targetFieldId) {
+                    return@suggestRepliesAsync
+                }
+                KeyboardSwitcher.getInstance().showContextualChips(response.suggestions) { selected ->
+                    commitContextualSuggestion(selected)
+                }
+            },
+            onError = { errorMessage ->
+                Log.e(TAG, "Contextual suggest error: $errorMessage")
+            }
+        )
+    }
+
+    private fun commitContextualSuggestion(text: String) {
+        if (text.isBlank() || !mConnection.isConnected()) return
+        if (mWordComposer.isComposingWord()) {
+            mConnection.finishComposingText()
+            mWordComposer.reset()
+        }
+        mConnection.commitText(text, 1)
+    }
+
+    private fun handleOpenEchoChat() {
+        val chatLink = ProofreadService(mLatinIME).getEchoChatLink()
+        if (chatLink.isBlank() || !(chatLink.startsWith("https://", ignoreCase = true) || chatLink.startsWith("http://", ignoreCase = true))) {
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.echo_chat_link_not_configured), true)
+            return
+        }
+        try {
+            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(chatLink)).apply {
+                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            mLatinIME.startActivity(intent)
+        } catch (e: Exception) {
+            Log.e(TAG, "Failed to open Echo chat link", e)
+            KeyboardSwitcher.getInstance().showToast(mLatinIME.getString(R.string.echo_chat_link_open_failed), true)
+        }
+    }
+
     private fun handleTranslate() {
         // a second tap while the AI is working cancels it
         if (ProofreadHelper.isOperationInProgress) {
@@ -1013,6 +1123,9 @@ class InputLogic(
             KeyCode.CUSTOM_AI_9 -> if (!isDeviceLocked(mLatinIME)) handleCustomAIKey(9)
             KeyCode.CUSTOM_AI_10 -> if (!isDeviceLocked(mLatinIME)) handleCustomAIKey(10)
             KeyCode.PROOFREAD -> if (!isDeviceLocked(mLatinIME)) handleProofread()
+            KeyCode.SUGGEST_REPLY -> if (!isDeviceLocked(mLatinIME)) handleContextualSuggest(echoMode = false)
+            KeyCode.ECHO -> if (!isDeviceLocked(mLatinIME)) handleContextualSuggest(echoMode = true)
+            KeyCode.ECHO_OPEN_CHAT -> if (!isDeviceLocked(mLatinIME)) handleOpenEchoChat()
             KeyCode.TRANSLATE -> if (!isDeviceLocked(mLatinIME)) handleTranslate()
             KeyCode.SHOW_TRANSLATE_LANGUAGES -> if (!isDeviceLocked(mLatinIME)) handleShowTranslateLanguages()
             KeyCode.SPLIT_LAYOUT -> KeyboardSwitcher.getInstance().toggleSplitKeyboardMode()

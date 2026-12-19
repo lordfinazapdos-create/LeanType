@@ -98,5 +98,40 @@
                 style="?attr/suggestionWordStyle"
                 android:contentDescription="@string/close_translate_language_selector" />
         </LinearLayout>
+        <!-- Contextual AI / Echo 3-chip suggestion bar -->
+        <LinearLayout
+            android:id="@+id/contextual_chips_container"
+            android:orientation="horizontal"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="match_parent"
+            android:gravity="center_vertical"
+            android:visibility="gone">
+            <HorizontalScrollView
+                android:id="@+id/contextual_chips_scroll"
+                android:layout_width="0dp"
+                android:layout_weight="1"
+                android:layout_height="match_parent"
+                android:fillViewport="true"
+                android:scrollbars="none">
+                <LinearLayout
+                    android:id="@+id/contextual_chips_list"
+                    android:layout_width="wrap_content"
+                    android:layout_height="match_parent"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:paddingStart="6dp"
+                    android:paddingEnd="4dp" />
+            </HorizontalScrollView>
+            <ImageButton
+                android:id="@+id/contextual_chips_close_button"
+                android:layout_width="@dimen/config_suggestions_strip_edge_key_width"
+                android:layout_height="@dimen/config_suggestions_strip_edge_key_width"
+                android:layout_gravity="center_vertical"
+                android:layout_weight="0"
+                android:background="@drawable/toolbar_key_background"
+                style="?attr/suggestionWordStyle"
+                android:contentDescription="@string/close_contextual_chips" />
+        </LinearLayout>
     </LinearLayout>
 </merge>

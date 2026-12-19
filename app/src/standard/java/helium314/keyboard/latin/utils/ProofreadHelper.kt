@@ -11,6 +11,8 @@ import helium314.keyboard.keyboard.KeyboardSwitcher
 import helium314.keyboard.latin.R
 import helium314.keyboard.latin.RichInputConnection
 import helium314.keyboard.latin.RichInputMethodManager
+import helium314.keyboard.latin.ai.SuggestionRequest
+import helium314.keyboard.latin.ai.SuggestionResponse
 import helium314.keyboard.settings.SettingsWithoutKey
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -549,6 +551,61 @@ object ProofreadHelper {
             onError = onError,
             allowEmptyInput = true
         )
+    }
+
+    /**
+     * Generate 2-3 contextual reply suggestions (or Echo-mode replies in Luís's voice).
+     */
+    fun suggestRepliesAsync(
+        context: Context,
+        request: SuggestionRequest,
+        loadingKey: ToolbarKey = if (request.echoMode) ToolbarKey.ECHO else ToolbarKey.SUGGEST_REPLY,
+        onSuccess: (SuggestionResponse) -> Unit,
+        onError: (String) -> Unit
+    ) {
+        val service = ProofreadService(context)
+        val hasDirectEcho = request.echoMode && service.getEchoOpenBotUrl().isNotBlank()
+        if (!hasDirectEcho && !service.hasConfiguredByokCredential()) {
+            val msgRes = if (service.getProvider() == ProofreadService.AIProvider.GEMINI) {
+                R.string.proofread_no_api_key
+            } else {
+                R.string.huggingface_no_token
+            }
+            mainHandler.post {
+                KeyboardSwitcher.getInstance().showToast(context.getString(msgRes), true)
+            }
+            return
+        }
+
+        if (!NetworkUtils.isNetworkAvailable(context)) {
+            mainHandler.post {
+                KeyboardSwitcher.getInstance().showToast(
+                    context.getString(R.string.voice_no_internet_warning),
+                    true
+                )
+            }
+            return
+        }
+
+        mainHandler.post {
+            KeyboardSwitcher.getInstance().showLoadingAnimation(loadingKey)
+        }
+
+        currentJob = scope.launch {
+            val result = service.generateContextualSuggestions(request)
+            mainHandler.post {
+                currentJob = null
+                KeyboardSwitcher.getInstance().hideLoadingAnimation()
+                result.fold(
+                    onSuccess = { response -> onSuccess(response) },
+                    onFailure = { error ->
+                        val msg = error.message ?: "Unknown error"
+                        onError(msg)
+                        KeyboardSwitcher.getInstance().showToast(msg, false)
+                    }
+                )
+            }
+        }
     }
 
     /**

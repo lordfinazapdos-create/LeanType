@@ -122,6 +122,9 @@ private val aiIntegrationSettingKeys = setOf(
     SettingsWithoutKey.VOICE_GEMINI_MODEL, SettingsWithoutKey.VOICE_GROQ_MODEL, SettingsWithoutKey.VOICE_HUGGINGFACE_MODEL,
     SettingsWithoutKey.CUSTOM_AI_KEYS, SettingsWithoutKey.LOAD_OFFLINE_AI_PLUGIN,
     SettingsWithoutKey.OFFLINE_KEEP_MODEL_LOADED, SettingsWithoutKey.OFFLINE_MODEL_PATH,
+    SettingsWithoutKey.AI_REWRITE_TONE, SettingsWithoutKey.CONTEXT_READER_ACCESSIBILITY,
+    SettingsWithoutKey.ECHO_OPENBOT_URL, SettingsWithoutKey.ECHO_OPENBOT_TOKEN,
+    SettingsWithoutKey.ECHO_CHAT_LINK,
 )
 
 fun createAdvancedScreenSettings(context: Context) =
@@ -518,6 +521,133 @@ private fun createAdvancedSettings(context: Context) = listOfNotNull(
                 checkTextValid = { text ->
                     val value = text.toIntOrNull()
                     value != null && value > 0
+                }
+            )
+        }
+    },
+    Setting(context, SettingsWithoutKey.AI_REWRITE_TONE, R.string.rewrite_tone_title, R.string.rewrite_tone_summary) { setting ->
+        val ctx = LocalContext.current
+        val service = remember { helium314.keyboard.latin.utils.ProofreadService(ctx) }
+        val items = listOf(
+            ctx.getString(R.string.rewrite_tone_natural) to helium314.keyboard.latin.ai.RewriteTone.NATURAL.id,
+            ctx.getString(R.string.rewrite_tone_direct) to helium314.keyboard.latin.ai.RewriteTone.DIRECT.id,
+            ctx.getString(R.string.rewrite_tone_professional) to helium314.keyboard.latin.ai.RewriteTone.PROFESSIONAL.id,
+            ctx.getString(R.string.rewrite_tone_short) to helium314.keyboard.latin.ai.RewriteTone.SHORT.id,
+        )
+        var selectedTone by remember { mutableStateOf(service.getRewriteTone().id) }
+        ListPreference(
+            setting = setting,
+            items = items,
+            default = selectedTone,
+            onChanged = { newTone ->
+                service.setRewriteTone(helium314.keyboard.latin.ai.RewriteTone.fromId(newTone))
+                selectedTone = newTone
+            }
+        )
+    },
+    Setting(context, SettingsWithoutKey.CONTEXT_READER_ACCESSIBILITY, R.string.context_reader_setting_title, R.string.context_reader_setting_summary_disabled) { setting ->
+        val ctx = LocalContext.current
+        val isConnected = helium314.keyboard.latin.ai.ContextSnapshotBridge.isConnected()
+        Preference(
+            name = setting.title,
+            description = if (isConnected) {
+                ctx.getString(R.string.context_reader_setting_summary_connected)
+            } else {
+                ctx.getString(R.string.context_reader_setting_summary_disabled)
+            },
+            onClick = {
+                try {
+                    val intent = Intent(android.provider.Settings.ACTION_ACCESSIBILITY_SETTINGS)
+                    intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                    ctx.startActivity(intent)
+                } catch (e: Exception) {
+                    Log.w("AdvancedScreen", "Could not open accessibility settings", e)
+                }
+            }
+        )
+    },
+    Setting(context, SettingsWithoutKey.ECHO_OPENBOT_URL, R.string.echo_openbot_url_title, R.string.echo_openbot_url_summary) { setting ->
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        val ctx = LocalContext.current
+        val service = remember { helium314.keyboard.latin.utils.ProofreadService(ctx) }
+        var currentUrl by remember { mutableStateOf(service.getEchoOpenBotUrl()) }
+        Preference(
+            name = setting.title,
+            description = currentUrl.ifBlank { ctx.getString(R.string.echo_openbot_url_summary) },
+            onClick = { showDialog = true }
+        )
+        if (showDialog) {
+            TextInputDialog(
+                onDismissRequest = { showDialog = false },
+                textInputLabel = { Text(stringResource(R.string.echo_openbot_url_hint)) },
+                initialText = currentUrl,
+                onConfirmed = {
+                    val trimmed = it.trim()
+                    service.setEchoOpenBotUrl(trimmed)
+                    currentUrl = trimmed
+                },
+                title = { Text(setting.title) },
+                neutralButtonText = if (currentUrl.isNotBlank()) stringResource(R.string.delete) else null,
+                onNeutral = {
+                    service.setEchoOpenBotUrl("")
+                    currentUrl = ""
+                }
+            )
+        }
+    },
+    Setting(context, SettingsWithoutKey.ECHO_OPENBOT_TOKEN, R.string.echo_openbot_token_title, R.string.echo_openbot_token_summary) { setting ->
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        val ctx = LocalContext.current
+        val service = remember { helium314.keyboard.latin.utils.ProofreadService(ctx) }
+        var hasToken by remember { mutableStateOf(service.getEchoOpenBotToken() != null) }
+        Preference(
+            name = setting.title,
+            description = if (hasToken) stringResource(R.string.key_set) else stringResource(R.string.key_not_set),
+            onClick = { showDialog = true }
+        )
+        if (showDialog) {
+            TextInputDialog(
+                onDismissRequest = { showDialog = false },
+                textInputLabel = { Text(stringResource(R.string.echo_openbot_token_hint)) },
+                initialText = service.getEchoOpenBotToken() ?: "",
+                onConfirmed = {
+                    service.setEchoOpenBotToken(it)
+                    hasToken = it.isNotBlank()
+                },
+                title = { Text(setting.title) },
+                neutralButtonText = if (hasToken) stringResource(R.string.delete) else null,
+                onNeutral = {
+                    service.setEchoOpenBotToken(null)
+                    hasToken = false
+                }
+            )
+        }
+    },
+    Setting(context, SettingsWithoutKey.ECHO_CHAT_LINK, R.string.echo_chat_link_title, R.string.echo_chat_link_summary) { setting ->
+        var showDialog by rememberSaveable { mutableStateOf(false) }
+        val ctx = LocalContext.current
+        val service = remember { helium314.keyboard.latin.utils.ProofreadService(ctx) }
+        var currentLink by remember { mutableStateOf(service.getEchoChatLink()) }
+        Preference(
+            name = setting.title,
+            description = currentLink.ifBlank { ctx.getString(R.string.echo_chat_link_summary) },
+            onClick = { showDialog = true }
+        )
+        if (showDialog) {
+            TextInputDialog(
+                onDismissRequest = { showDialog = false },
+                textInputLabel = { Text(stringResource(R.string.echo_chat_link_hint)) },
+                initialText = currentLink,
+                onConfirmed = {
+                    val trimmed = it.trim()
+                    service.setEchoChatLink(trimmed)
+                    currentLink = trimmed
+                },
+                title = { Text(setting.title) },
+                neutralButtonText = if (currentLink.isNotBlank()) stringResource(R.string.delete) else null,
+                onNeutral = {
+                    service.setEchoChatLink("")
+                    currentLink = ""
                 }
             )
         }

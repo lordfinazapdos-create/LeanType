@@ -49,6 +49,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
         const val STYLE_ROUNDED = "Rounded"
 
         // new themes that are just colors
+        const val THEME_IOS_LIGHT = "ios_light"
+        const val THEME_IOS_DARK = "ios_dark"
         const val THEME_LIGHT = "light"
         const val THEME_LEANBITLAB_LIGHT = "leanbitlab_light"
         const val THEME_LEANBITLAB_DARK = "leanbitlab_dark"
@@ -84,11 +86,14 @@ private constructor(val themeId: Int, val mStyleId: Int) {
         const val THEME_PASTEL = "pastel"
         /** built-in names added after users could already have saved themes under them */
         val NEWER_THEMES = setOf(
+            THEME_IOS_LIGHT, THEME_IOS_DARK,
             THEME_DYNAMIC_VIVID, THEME_WARM_NIGHT, THEME_HIGH_CONTRAST_LIGHT, THEME_HIGH_CONTRAST_DARK,
             THEME_ARCTIC, THEME_SOLAR_LIGHT, THEME_SOLAR_DARK, THEME_OCEAN, THEME_DYNAMIC_SUBTLE,
             THEME_CLEAN_LIGHT, THEME_CLEAN_DARK, THEME_GRAPHITE, THEME_PURE_BLACK, THEME_DEEP_SEA, THEME_PASTEL,
         )
         fun getAvailableDefaultColors(prefs: SharedPreferences, isNight: Boolean) = listOfNotNull(
+            if (!isNight) THEME_IOS_LIGHT else null,
+            THEME_IOS_DARK,
             if (!isNight) THEME_LIGHT else null,
             if (!isNight) THEME_LEANBITLAB_LIGHT else null,
             THEME_LEANBITLAB_DARK,
@@ -216,6 +221,8 @@ private constructor(val themeId: Int, val mStyleId: Int) {
                         )
                     else getThemeColors(THEME_LIGHT, themeStyle, context, prefs, isNight, loadBackgroundImage)
                 }
+                THEME_IOS_LIGHT -> simple("#007AFF", "#D1D4D9", "#FFFFFF", "#ACB3BF", "#000000", "#6C6C70", "#007AFF", "#000000")
+                THEME_IOS_DARK -> simple("#0A84FF", "#1C1C1E", "#4C4C4E", "#2C2C2E", "#FFFFFF", "#AEAEB2", "#0A84FF", "#FFFFFF")
                 THEME_WARM_NIGHT -> simple("#E0954A", "#1C1712", "#2A231C", "#352C23", "#F1D9B5", "#A88F70", "#F0A050", "#E39BB0")
                 THEME_HIGH_CONTRAST_LIGHT -> simple("#0040DD", "#C8C8C8", "#FFFFFF", "#A0A0A0", "#000000", "#000000", "#0030B0", "#A0001C")
                 THEME_HIGH_CONTRAST_DARK -> simple("#FFD400", "#000000", "#2A2A2A", "#4A4A4A", "#FFFFFF", "#FFD400", "#FFD400", "#4FC3F7")

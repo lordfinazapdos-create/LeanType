@@ -89,6 +89,13 @@ private fun StandardAIIntegrationScreen(onClickBack: () -> Unit) {
                 add(SettingsWithoutKey.CLOUD_AI_MAX_TOKENS)
             }
         }
+
+        // Contextual AI & Echo settings (available across all cloud providers)
+        add(SettingsWithoutKey.AI_REWRITE_TONE)
+        add(SettingsWithoutKey.CONTEXT_READER_ACCESSIBILITY)
+        add(SettingsWithoutKey.ECHO_OPENBOT_URL)
+        add(SettingsWithoutKey.ECHO_OPENBOT_TOKEN)
+        add(SettingsWithoutKey.ECHO_CHAT_LINK)
     }
 
     SearchSettingsScreen(

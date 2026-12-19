@@ -266,6 +266,11 @@ object SettingsWithoutKey {
     const val LOAD_OFFLINE_AI_PLUGIN = "load_offline_ai_plugin"
     const val BACKGROUND_SERVICES = "background_services"
     const val CLOUD_AI_MAX_TOKENS = "cloud_ai_max_tokens"
+    const val AI_REWRITE_TONE = "ai_rewrite_tone"
+    const val CONTEXT_READER_ACCESSIBILITY = "context_reader_accessibility"
+    const val ECHO_OPENBOT_URL = "echo_openbot_url"
+    const val ECHO_OPENBOT_TOKEN = "echo_openbot_token"
+    const val ECHO_CHAT_LINK = "echo_chat_link"
     const val APP_QUIRKS = "app_quirks"
     const val KEYPRESS_AUDIO = "keypress_audio"
 

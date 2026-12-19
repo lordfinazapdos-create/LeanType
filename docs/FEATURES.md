@@ -1380,9 +1380,9 @@ graph LR
 - Configuration, Enable Text Expander, Expand immediately, Backspace undoes expansion, Show in suggestions, Autocomplete shortcuts, Suggestion only (no auto-expand), Management & Tools, Bulk editor, Online Guide & Syntax Reference
 
 </details>
-<details><summary><b>Settings → AI Integration</b> (16)</summary>
+<details><summary><b>Settings → AI Integration</b> (21)</summary>
 
-- AI Provider, Custom AI Keys, API Token, Model, Translation Model, Voice Model, Cloud AI Max Tokens, Gemini API Key, Gemini Model, API Endpoint, Use max_completion_tokens, Omit temperature, Allow insecure connections
+- AI Provider, Custom AI Keys, API Token, Model, Translation Model, Voice Model, Cloud AI Max Tokens, Gemini API Key, Gemini Model, API Endpoint, Use max_completion_tokens, Omit temperature, Allow insecure connections, Rewrite tone, On-demand context reader, Echo OpenBot URL, Echo OpenBot token, Echo chat link
 - Offline AI Plugin, Offline Model, Keep model loaded
 
 </details>

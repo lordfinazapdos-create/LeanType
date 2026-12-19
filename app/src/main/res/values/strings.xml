@@ -661,6 +661,8 @@
     <string name="emoji" tools:keep="@string/emoji">Emoji</string>
     <!-- Proofreading feature strings -->
     <string name="proofread" tools:keep="@string/proofread">Proofread</string>
+    <string name="suggest_reply" tools:keep="@string/suggest_reply">Suggest reply</string>
+    <string name="echo" tools:keep="@string/echo">Echo</string>
     <string name="api_error_rate_limit">Rate limit reached. Please wait a moment and try again.</string>
     <string name="api_error_service_unavailable">Service temporarily unavailable. Please try again later.</string>
     <string name="gemini_api_key_title">Gemini API Key</string>
@@ -700,6 +702,35 @@
     <string name="insecure_connection_blocked">Insecure HTTP connection blocked. Enable \'Allow Insecure Connections\' in AI settings.</string>
     <string name="ai_allow_insecure_connections_title">Allow insecure connections</string>
     <string name="ai_allow_insecure_connections_summary">Allow HTTP connections and ignore SSL certificate errors. Warning: exposes input to local network eavesdropping.</string>
+    <!-- Contextual AI & Echo strings -->
+    <string name="close_contextual_chips">Close suggestions</string>
+    <string name="context_reader_service_label">LeanType On-Demand Context Reader</string>
+    <string name="context_reader_service_description">Reads visible messages only when you tap Suggest Reply or Echo. Never captures in the background and automatically blocks password fields, banking apps, password managers, and system settings.</string>
+    <string name="contextual_privacy_blocked">Blocked in sensitive app or password field</string>
+    <string name="contextual_no_context">No conversation context or draft text found</string>
+    <string name="contextual_parse_error">Could not parse AI reply suggestions</string>
+    <string name="contextual_enable_accessibility_hint">Enable LeanType Context Reader in Accessibility settings to read visible chat messages</string>
+    <string name="contextual_offline_unavailable">Contextual suggestions and Echo require the Standard online build</string>
+    <string name="echo_chat_link_not_configured">Echo chat link not set. Configure it in Settings → AI Integration.</string>
+    <string name="echo_chat_link_open_failed">Could not open Echo chat link</string>
+    <string name="rewrite_tone_title">Rewrite tone</string>
+    <string name="rewrite_tone_summary">Tone used for multilingual rewrite and contextual replies</string>
+    <string name="rewrite_tone_natural">Natural</string>
+    <string name="rewrite_tone_direct">Direct</string>
+    <string name="rewrite_tone_professional">Professional</string>
+    <string name="rewrite_tone_short">Short</string>
+    <string name="context_reader_setting_title">On-demand context reader</string>
+    <string name="context_reader_setting_summary_connected">Enabled: reads visible screen text only when you tap Suggest reply or Echo</string>
+    <string name="context_reader_setting_summary_disabled">Disabled: tap to open Android Accessibility settings and enable on-demand reading</string>
+    <string name="echo_openbot_url_title">Echo OpenBot URL</string>
+    <string name="echo_openbot_url_summary">Optional OpenBot Echo endpoint (LAN or HTTPS tunnel). Leave empty to use BYOK AI.</string>
+    <string name="echo_openbot_url_hint">https://your-tunnel.example/api/echo</string>
+    <string name="echo_openbot_token_title">Echo OpenBot token</string>
+    <string name="echo_openbot_token_summary">Optional Bearer token stored encrypted on device</string>
+    <string name="echo_openbot_token_hint">Enter optional Bearer token</string>
+    <string name="echo_chat_link_title">Echo chat link</string>
+    <string name="echo_chat_link_summary">Optional URL opened on long-press of the Echo key</string>
+    <string name="echo_chat_link_hint">https://openbot.local/chat/echo</string>
     <string name="backup_category_layouts">Layouts</string>
     <string name="backup_category_theme">Theme &amp; Custom Backgrounds</string>
     <string name="backup_category_dictionaries">Dictionaries</string>
@@ -1319,6 +1350,10 @@ New dictionary:
     <string name="theme_name_violette" tools:keep="@string/theme_name_violette">Violette</string>
     <!-- Theme name for user-defined theme -->
     <string name="theme_name_user" tools:keep="@string/theme_name_user">User-Defined</string>
+    <!-- Theme name for iOS Light theme -->
+    <string name="theme_name_ios_light" tools:keep="@string/theme_name_ios_light">iOS Light</string>
+    <!-- Theme name for iOS Dark theme -->
+    <string name="theme_name_ios_dark" tools:keep="@string/theme_name_ios_dark">iOS Dark</string>
     <!-- Theme name for LeanBitLab Light theme -->
     <string name="theme_name_leanbitlab_light" tools:keep="@string/theme_name_leanbitlab_light">LeanBitLab Light</string>
     <!-- Theme name for LeanBitLab Dark theme -->

@@ -62,12 +62,12 @@ object Defaults {
     private const val DEFAULT_SIZE_SCALE = 1.0f // 100%
     const val PREF_THEME_STYLE = KeyboardTheme.STYLE_ROUNDED
     const val PREF_ICON_STYLE = KeyboardTheme.STYLE_ROUNDED
-    val PREF_THEME_COLORS = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) KeyboardTheme.THEME_DYNAMIC else KeyboardTheme.THEME_LIGHT
-    val PREF_THEME_COLORS_NIGHT = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) KeyboardTheme.THEME_DYNAMIC else KeyboardTheme.THEME_DARK
+    val PREF_THEME_COLORS = KeyboardTheme.THEME_IOS_LIGHT
+    val PREF_THEME_COLORS_NIGHT = KeyboardTheme.THEME_IOS_DARK
     const val PREF_THEME_KEY_BORDERS = true
-    const val PREF_KEY_BORDER_RADIUS = 10f
-    const val PREF_KEY_BORDER_RADIUS_FUNCTIONAL = 25f
-    const val PREF_KEY_BORDER_RADIUS_ACTION = 25f
+    const val PREF_KEY_BORDER_RADIUS = 6f
+    const val PREF_KEY_BORDER_RADIUS_FUNCTIONAL = 6f
+    const val PREF_KEY_BORDER_RADIUS_ACTION = 6f
     val PREF_THEME_DAY_NIGHT = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
     const val PREF_BACKGROUND_BLUR_AMOUNT = 0
     const val PREF_USE_SYSTEM_WALLPAPER = false

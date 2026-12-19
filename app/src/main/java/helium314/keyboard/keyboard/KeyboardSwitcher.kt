@@ -1210,6 +1210,14 @@ class KeyboardSwitcher private constructor() : KeyboardState.SwitchActions {
         mSuggestionStripView?.hideLoadingAnimation()
     }
 
+    fun showContextualChips(suggestions: List<String>, onChipSelected: (String) -> Unit) {
+        mSuggestionStripView?.showContextualChips(suggestions, onChipSelected)
+    }
+
+    fun hideContextualChips() {
+        mSuggestionStripView?.hideContextualChips()
+    }
+
     private fun showFakeToast(text: String, timeMillis: Int) {
         val fakeToastView = mFakeToastView ?: return
         val latinIme = mLatinIME ?: return
